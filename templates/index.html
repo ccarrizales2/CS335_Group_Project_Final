@@ -1,128 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pet Habitat AI</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
+
 <body>
 
-<div class="banner">
-    <h1>🐾 Pet Habitat AI</h1>
-    <p>Ask about pet shelter, habitat, food, happiness, exercise, and supplies.</p>
-</div>
+    <div class="banner">
+        <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        <h1>🐾 Pet Habitat AI</h1>
+        <p>Ask about pet shelter, habitat, food, happiness, exercise, and supplies.</p>
+    </div>
 
-<div class="main-layout">
-    <section class="chat-card">
-        <div class="chat-header">
-            <div class="bot-title">
-                <div class="bot-icon">🐶</div>
-                <div>
-                    <h2>Animal Care Chatbot</h2>
-                    <span>Simple pet care help</span>
+    <div class="main-layout">
+        <section class="chat-card">
+            <div class="chat-header">
+                <div class="bot-title">
+                    <div class="bot-icon">🐶</div>
+                    <div>
+                        <h2>Animal Care Chatbot</h2>
+                        <span>Simple pet care help</span>
+                    </div>
+                </div>
+                <div class="status-badge">Online</div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message">
+                    Hi! I’m Pet Habitat AI. Ask me about animals like dogs, cats, betta fish, chinchillas, leopard
+                    geckos, rabbits, frogs, snakes, and more.
                 </div>
             </div>
-            <div class="status-badge">Online</div>
-        </div>
 
-        <div class="chat-messages" id="chat-messages">
-            <div class="message bot-message">
-                Hi! I’m Pet Habitat AI. Ask me about animals like dogs, cats, betta fish, chinchillas, leopard geckos, rabbits, frogs, snakes, and more.
+            <div class="chat-input-area">
+                <input type="text" id="user-input" placeholder="Ask a pet care question..." autocomplete="off">
+                <button class="send-btn" onclick="sendMessage()">Send</button>
             </div>
-        </div>
+        </section>
 
-        <div class="chat-input-area">
-            <input type="text" id="user-input" placeholder="Ask a pet care question..." autocomplete="off">
-            <button class="send-btn" onclick="sendMessage()">Send</button>
-        </div>
-    </section>
+        <aside class="info-card">
+            <h3>What this chatbot helps with</h3>
+            <ul>
+                <li>Pet food</li>
+                <li>Shelter and habitat</li>
+                <li>Happiness and stimulation</li>
+                <li>Exercise and activity</li>
+                <li>Shopping lists</li>
+                <li>Beginner pet questions</li>
+            </ul>
 
-    <aside class="info-card">
-        <h3>What this chatbot helps with</h3>
-        <ul>
-            <li>Pet food</li>
-            <li>Shelter and habitat</li>
-            <li>Happiness and stimulation</li>
-            <li>Exercise and activity</li>
-            <li>Shopping lists</li>
-            <li>Beginner pet questions</li>
-        </ul>
+            <div class="sample-box">
+                <strong>Example questions:</strong><br>
+                What does a leopard gecko need?<br>
+                How do I make a rabbit happy?<br>
+                What should I buy for a goldfish?
+            </div>
+        </aside>
+    </div>
 
-        <div class="sample-box">
-            <strong>Example questions:</strong><br>
-            What does a leopard gecko need?<br>
-            How do I make a rabbit happy?<br>
-            What should I buy for a goldfish?
-        </div>
-    </aside>
-</div>
+    <script>
+        function addMessage(text, sender) {
+            const chatBox = document.getElementById('chat-messages');
 
-<script>
-    function addMessage(text, sender) {
-        const chatBox = document.getElementById('chat-messages');
+            const message = document.createElement('div');
+            message.className = sender === 'user' ? 'message user-message' : 'message bot-message';
+            message.innerText = text;
 
-        const message = document.createElement('div');
-        message.className = sender === 'user' ? 'message user-message' : 'message bot-message';
-        message.innerText = text;
-
-        chatBox.appendChild(message);
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function addTypingBubble() {
-        const chatBox = document.getElementById('chat-messages');
-
-        const message = document.createElement('div');
-        message.className = 'message bot-message typing-message';
-        message.id = 'typing-bubble';
-        message.innerText = 'Thinking...';
-
-        chatBox.appendChild(message);
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function removeTypingBubble() {
-        const bubble = document.getElementById('typing-bubble');
-        if (bubble) {
-            bubble.remove();
+            chatBox.appendChild(message);
+            chatBox.scrollTop = chatBox.scrollHeight;
         }
-    }
 
-    async function sendMessage() {
-        const input = document.getElementById('user-input');
-        const question = input.value.trim();
+        function addTypingBubble() {
+            const chatBox = document.getElementById('chat-messages');
 
-        if (question === '') return;
+            const message = document.createElement('div');
+            message.className = 'message bot-message typing-message';
+            message.id = 'typing-bubble';
+            message.innerText = 'Thinking...';
 
-        addMessage(question, 'user');
-        input.value = '';
-
-        addTypingBubble();
-
-        try {
-            const response = await fetch('/ask', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({message: question})
-            });
-
-            const data = await response.json();
-
-            removeTypingBubble();
-            addMessage(data.response, 'bot');
-        } catch (error) {
-            removeTypingBubble();
-            addMessage('Sorry, something went wrong. Please try again.', 'bot');
+            chatBox.appendChild(message);
+            chatBox.scrollTop = chatBox.scrollHeight;
         }
-    }
 
-    document.getElementById('user-input').addEventListener('keyup', function(event) {
-        if (event.key === 'Enter') {
-            sendMessage();
+        function removeTypingBubble() {
+            const bubble = document.getElementById('typing-bubble');
+            if (bubble) {
+                bubble.remove();
+            }
         }
-    });
-</script>
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const question = input.value.trim();
+
+            if (question === '') return;
+
+            addMessage(question, 'user');
+            input.value = '';
+
+            addTypingBubble();
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: question })
+                });
+
+                const data = await response.json();
+
+                removeTypingBubble();
+                addMessage(data.response, 'bot');
+            } catch (error) {
+                removeTypingBubble();
+                addMessage('Sorry, something went wrong. Please try again.', 'bot');
+            }
+        }
+
+
+
+        function toggleTheme() {
+            const body = document.body;
+            const button = document.getElementById('theme-toggle');
+
+            body.classList.toggle('dark-mode');
+
+            if (body.classList.contains('dark-mode')) {
+                button.innerText = '☀️ Light Mode';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                button.innerText = '🌙 Dark Mode';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('theme-toggle').innerText = '☀️ Light Mode';
+        }
+
+        document.getElementById('user-input').addEventListener('keyup', function (event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
 
 </body>
+
 </html>
